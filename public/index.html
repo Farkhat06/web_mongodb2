@@ -4,26 +4,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Analytical Dashboard</title>
+    <title>Analytics Pro — Visual Insights</title>
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 </head>
 
 <body>
     <div class="container">
         <header>
-            <h1>Analytical Platform</h1>
-            <p>Real-time measurement insights and metrics</p>
+            <h1>Visual Insights</h1>
+            <p>Advanced analytical dashboard for real-time monitoring and data distribution analysis.</p>
         </header>
 
         <section class="controls">
             <div class="control-group">
-                <label for="fieldSelect">Select Field</label>
+                <label for="fieldSelect">Select Metric</label>
                 <select id="fieldSelect">
-                    <option value="field1">Field 1</option>
-                    <option value="field2">Field 2</option>
-                    <option value="field3">Field 3</option>
+                    <option value="field1">Temperature (C°)</option>
+                    <option value="field2">Humidity (%)</option>
+                    <option value="field3">Pressure (hPa)</option>
                 </select>
             </div>
             <div class="control-group">
@@ -34,19 +34,21 @@
                 <label for="endDate">End Date</label>
                 <input type="date" id="endDate">
             </div>
-            <button id="updateBtn">Update Dashboard</button>
+            <button id="updateBtn">Analyze Data</button>
         </section>
 
         <section class="weather-controls card">
-            <h3>Record Current Weather</h3>
+            <h3>Record New Data Point</h3>
+            <p style="color: var(--text-muted); font-size: 0.875rem; margin-bottom: 1.25rem;">Enter a city to fetch
+                current atmospheric data and add it to the trend.</p>
             <div class="control-row">
-                <input type="text" id="cityInput" placeholder="Enter city (e.g. Almaty)">
-                <button id="weatherBtn" class="accent-btn">Record Weather</button>
+                <input type="text" id="cityInput" placeholder="Enter city name (e.g., Almaty)...">
+                <button id="weatherBtn" class="accent-btn">Record Point</button>
             </div>
             <p id="weatherStatus" class="status-msg"></p>
         </section>
 
-        <main class="dashboard">
+        <div class="dashboard">
             <div class="chart-container card">
                 <h3>Measurement Trend</h3>
                 <canvas id="lineChart"></canvas>
@@ -55,26 +57,26 @@
                 <h3>Distribution Analysis</h3>
                 <canvas id="barChart"></canvas>
             </div>
-        </main>
+        </div>
 
         <section class="metrics card">
-            <h3>Field Metrics</h3>
+            <h3>Internal Analytics</h3>
             <div class="metrics-grid" id="metricsDisplay">
                 <div class="metric-item">
                     <span class="label">Average</span>
-                    <span class="value" id="avgValue">-</span>
+                    <span class="value" id="avgValue">—</span>
                 </div>
                 <div class="metric-item">
                     <span class="label">Minimum</span>
-                    <span class="value" id="minValue">-</span>
+                    <span class="value" id="minValue">—</span>
                 </div>
                 <div class="metric-item">
                     <span class="label">Maximum</span>
-                    <span class="value" id="maxValue">-</span>
+                    <span class="value" id="maxValue">—</span>
                 </div>
                 <div class="metric-item">
                     <span class="label">Std. Deviation</span>
-                    <span class="value" id="stdDevValue">-</span>
+                    <span class="value" id="stdDevValue">—</span>
                 </div>
             </div>
         </section>

@@ -7,6 +7,9 @@ const endDateInput = document.getElementById('endDate');
 const updateBtn = document.getElementById('updateBtn');
 const errorToast = document.getElementById('errorMessage');
 
+Chart.defaults.color = '#64748b';
+Chart.defaults.font.family = "'Inter', sans-serif";
+
 const today = new Date();
 const past30 = new Date();
 past30.setDate(today.getDate() - 30);
@@ -20,6 +23,9 @@ async function fetchData() {
     const end = endDateInput.value;
 
     try {
+        updateBtn.disabled = true;
+        updateBtn.textContent = 'Updating...';
+
         const [dataRes, metricsRes] = await Promise.all([
             fetch(`/api/measurements?field=${field}&start_date=${start}&end_date=${end}`),
             fetch(`/api/measurements/metrics?field=${field}`)
@@ -28,20 +34,25 @@ async function fetchData() {
         const data = await dataRes.json();
         const metrics = await metricsRes.json();
 
-        if (!dataRes.ok) throw new Error(data.error || 'Failed to fetch data');
-        if (!metricsRes.ok) throw new Error(metrics.error || 'Failed to fetch metrics');
+        if (!dataRes.ok) throw new Error(data.error || 'No data found');
+        if (!metricsRes.ok) throw new Error(metrics.error || 'Failed metrics');
 
         updateCharts(data, field);
         updateMetrics(metrics.metrics);
         hideError();
     } catch (err) {
         showError(err.message);
+        updateMetrics({ average: '—', min: '—', max: '—', stdDev: '—' });
+    } finally {
+        updateBtn.disabled = false;
+        updateBtn.textContent = 'Analyze Data';
     }
 }
 
 function updateCharts(data, field) {
     const labels = data.map(d => new Date(d.timestamp).toLocaleDateString());
     const values = data.map(d => d[field]);
+    const fieldLabel = fieldSelect.options[fieldSelect.selectedIndex].text;
 
     if (lineChart) lineChart.destroy();
     const lineCtx = document.getElementById('lineChart').getContext('2d');
@@ -50,24 +61,23 @@ function updateCharts(data, field) {
         data: {
             labels,
             datasets: [{
-                label: field,
+                label: fieldLabel,
                 data: values,
-                borderColor: '#6366f1',
-                backgroundColor: 'rgba(99, 102, 241, 0.1)',
+                borderColor: '#2563eb',
+                backgroundColor: 'rgba(37, 99, 235, 0.05)',
                 fill: true,
                 tension: 0.4,
-                pointRadius: 4,
-                pointHoverRadius: 6
+                pointRadius: 2,
+                pointBackgroundColor: '#2563eb',
+                borderWidth: 2
             }]
         },
         options: {
             responsive: true,
-            plugins: {
-                legend: { display: false }
-            },
+            plugins: { legend: { display: false } },
             scales: {
-                y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                y: { grid: { color: '#f1f5f9' }, border: { display: false } },
+                x: { grid: { display: false }, border: { display: false } }
             }
         }
     });
@@ -79,20 +89,19 @@ function updateCharts(data, field) {
         data: {
             labels,
             datasets: [{
-                label: field,
+                label: fieldLabel,
                 data: values,
-                backgroundColor: 'rgba(16, 185, 129, 0.8)',
-                borderRadius: 4
+                backgroundColor: '#7c3aed',
+                borderRadius: 4,
+                barPercentage: 0.6
             }]
         },
         options: {
             responsive: true,
-            plugins: {
-                legend: { display: false }
-            },
+            plugins: { legend: { display: false } },
             scales: {
-                y: { grid: { color: '#334155' }, ticks: { color: '#94a3b8' } },
-                x: { grid: { display: false }, ticks: { color: '#94a3b8' } }
+                y: { grid: { color: '#f1f5f9' }, border: { display: false } },
+                x: { grid: { display: false }, border: { display: false } }
             }
         }
     });
@@ -125,7 +134,8 @@ weatherBtn.addEventListener('click', async () => {
     const city = cityInput.value;
     if (!city) return showError('Please enter a city');
 
-    weatherStatus.textContent = 'Recording...';
+    weatherBtn.disabled = true;
+    weatherStatus.textContent = 'Recording point...';
     try {
         const res = await fetch('/api/measurements/weather', {
             method: 'POST',
@@ -133,14 +143,15 @@ weatherBtn.addEventListener('click', async () => {
             body: JSON.stringify({ city })
         });
         const result = await res.json();
-
         if (!res.ok) throw new Error(result.error);
 
-        weatherStatus.textContent = `Success: Recorded ${result.data.temp}°C for ${result.data.city}`;
-        fetchData(); // Refresh dashboard
+        weatherStatus.textContent = `Success: Recorded data for ${result.data.city}`;
+        fetchData();
     } catch (err) {
         weatherStatus.textContent = '';
         showError(err.message);
+    } finally {
+        weatherBtn.disabled = false;
     }
 });
 
